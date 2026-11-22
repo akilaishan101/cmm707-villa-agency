@@ -50,3 +50,8 @@ spec:
             limits:
               cpu: 100m
               memory: 64Mi
+
+          # nginx needs CHOWN/SETUID/NET_BIND_SERVICE to start, so capabilities
+          # are not all dropped here; privilege escalation is still blocked.
+          securityContext:
+            allowPrivilegeEscalation: false

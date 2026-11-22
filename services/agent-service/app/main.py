@@ -3,6 +3,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth import require_admin
 from app.database import Base, engine, get_database
 from app.models import Agent
 from app.schemas import AgentCreate, AgentResponse
@@ -27,6 +28,7 @@ def health_check(database: Session = Depends(get_database)):
 
 @app.post(
     "/agents",
+    dependencies=[Depends(require_admin)],
     response_model=AgentResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -69,7 +71,11 @@ def get_agent(
     return agent_record
 
 
-@app.put("/agents/{agent_id}", response_model=AgentResponse)
+@app.put(
+    "/agents/{agent_id}",
+    response_model=AgentResponse,
+    dependencies=[Depends(require_admin)],
+)
 def update_agent(
     agent_id: int,
     agent_data: AgentCreate,
@@ -98,6 +104,7 @@ def update_agent(
 
 @app.delete(
     "/agents/{agent_id}",
+    dependencies=[Depends(require_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def delete_agent(

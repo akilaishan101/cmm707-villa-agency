@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response, status
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.auth import require_admin
 from app.database import Base, engine, get_database
 from app.models import Property
 from app.schemas import PropertyCreate, PropertyResponse
@@ -26,6 +27,7 @@ def health_check(database: Session = Depends(get_database)):
 
 @app.post(
     "/properties",
+    dependencies=[Depends(require_admin)],
     response_model=PropertyResponse,
     status_code=status.HTTP_201_CREATED,
 )
@@ -68,6 +70,7 @@ def get_property(
 
 @app.put(
     "/properties/{property_id}",
+    dependencies=[Depends(require_admin)],
     response_model=PropertyResponse,
 )
 def update_property(
@@ -91,6 +94,7 @@ def update_property(
 
 @app.delete(
     "/properties/{property_id}",
+    dependencies=[Depends(require_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def delete_property(

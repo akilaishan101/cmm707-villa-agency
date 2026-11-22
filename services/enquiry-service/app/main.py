@@ -9,6 +9,7 @@ from fastapi import (
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
+from app.auth import require_admin
 from app.database import Base, engine, get_database
 from app.models import Enquiry
 from app.notifier import invoke_notification
@@ -67,7 +68,11 @@ def create_enquiry(
     return enquiry_record
 
 
-@app.get("/enquiries", response_model=list[EnquiryResponse])
+@app.get(
+    "/enquiries",
+    response_model=list[EnquiryResponse],
+    dependencies=[Depends(require_admin)],
+)
 def get_enquiries(database: Session = Depends(get_database)):
     statement = select(Enquiry).order_by(Enquiry.enquiry_id)
     return database.scalars(statement).all()
@@ -92,6 +97,7 @@ def get_property_enquiry_count(
 
 @app.get(
     "/enquiries/{enquiry_id}",
+    dependencies=[Depends(require_admin)],
     response_model=EnquiryResponse,
 )
 def get_enquiry(
@@ -108,6 +114,7 @@ def get_enquiry(
 
 @app.put(
     "/enquiries/{enquiry_id}",
+    dependencies=[Depends(require_admin)],
     response_model=EnquiryResponse,
 )
 def update_enquiry(
@@ -131,6 +138,7 @@ def update_enquiry(
 
 @app.delete(
     "/enquiries/{enquiry_id}",
+    dependencies=[Depends(require_admin)],
     status_code=status.HTTP_204_NO_CONTENT,
 )
 def delete_enquiry(

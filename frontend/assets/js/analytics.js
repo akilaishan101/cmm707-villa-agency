@@ -34,9 +34,8 @@
       return propertyId;
     }
 
-    return window.location.pathname.includes("property-details.html")
-      ? 1
-      : null;
+    // No silent default: a page without ?property_id= is not about one property.
+    return null;
   }
 
   function trackEvent(eventType, metadata = {}) {
@@ -66,7 +65,10 @@
       title: document.title,
     });
 
-    if (window.location.pathname.includes("property-details.html")) {
+    if (
+      window.location.pathname.includes("property-details.html") &&
+      getPropertyId() !== null
+    ) {
       trackEvent("property_view", {
         title: document.title,
       });
